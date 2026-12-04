@@ -1,0 +1,32 @@
+{
+ "name": "FEAW บัญชีร้าน รายรับ-รายจ่าย",
+ "short_name": "FEAW บัญชี",
+ "description": "บัญชีร้านเฟี้ยว: รายรับ รายจ่าย ใบสำคัญจ่าย กำไรขาดทุน หุ้นส่วน",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f5efe4",
+ "theme_color": "#4a2c1a",
+ "lang": "th",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
