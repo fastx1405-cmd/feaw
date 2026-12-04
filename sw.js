@@ -1,5 +1,5 @@
 // FEAW Expense – offline cache. เปลี่ยนเลข VERSION ทุกครั้งที่อัปเดตไฟล์
-const VERSION = 'feaw-exp-v7';
+const VERSION = 'feaw-exp-v8';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

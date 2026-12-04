@@ -199,6 +199,16 @@ textarea.mono{font-family:Consolas,monospace;font-size:12px}
   #print.a5 .pv{zoom:.7}
   #print.slip .sl+.sl{page-break-before:always}
 }
+#print.rcp .rci{page-break-after:always}#print.rcp .rci:last-child{page-break-after:auto}#print.rcp .rci img{width:100%;display:block}
+@media(max-width:760px){
+  .items.rcit td:nth-child(2){grid-column:2/5;grid-row:1}
+  .items.rcit td:nth-child(3){grid-column:2/3;grid-row:2}
+  .items.rcit td:nth-child(4){grid-column:3/4;grid-row:2}
+  .items.rcit td:nth-child(5){grid-column:4/6;grid-row:2;font-weight:700}
+  .items.rcit td:nth-child(6){grid-column:5;grid-row:1}
+  nav{grid-template-columns:repeat(7,1fr)!important}
+  nav button{font-size:10px!important}
+}
 </style>
 </head>
 <body>
@@ -210,6 +220,7 @@ textarea.mono{font-family:Consolas,monospace;font-size:12px}
     <button data-p="income"><i>💵</i><span>รายรับ</span></button>
     <button data-p="entry"><i>✏️</i><span>บันทึกจ่าย</span></button>
     <button data-p="list"><i>🧾</i><span>ใบสำคัญจ่าย</span></button>
+    <button data-p="rc"><i>📃</i><span>ใบเสร็จ</span></button>
     <button data-p="report"><i>📈</i><span>รายงาน</span></button>
     <button data-p="settings"><i>⚙️</i><span>ตั้งค่า</span></button>
   </nav>
@@ -321,6 +332,50 @@ textarea.mono{font-family:Consolas,monospace;font-size:12px}
   </div>
 </section>
 
+<!-- RECEIPTS -->
+<section class="page" id="p-rc">
+  <h2 id="rcTitle">ออกใบเสร็จรับเงิน</h2>
+  <div class="card">
+    <div class="form">
+      <div class="f"><label>เลขที่ใบเสร็จ</label><input id="rcNo" readonly style="background:var(--cream);font-weight:700;color:var(--brown2)"></div>
+      <div class="f"><label>วันที่รับเงิน</label><input type="date" id="rcDate"></div>
+      <div class="f"><label>บันทึกเข้าบัญชีเป็น</label><select id="rcLink"><option value="inc">รายรับอื่นๆ (มัดจำ/จัดงาน/อื่นๆ)</option><option value="cap">เงินลงทุนหุ้นส่วน</option><option value="none">ไม่บันทึกยอด (ออกเอกสารอย่างเดียว)</option></select></div>
+      <div class="f" id="rcCapBox" style="display:none"><label>หุ้นส่วน / ประเภท</label><div style="display:flex;gap:6px"><select id="rcPartner" style="flex:1;min-width:0"></select><select id="rcCapType"><option>ลงทุน</option><option>เพิ่มทุน</option></select></div></div>
+      <div class="f span2"><label>ได้รับเงินจาก (ผู้จ่ายเงิน)</label><input id="rcPayer" list="rcPayerList" autocomplete="off"></div>
+      <div class="f"><label>เลขผู้เสียภาษีผู้จ่าย (ถ้ามี)</label><input id="rcTax"></div>
+      <div class="f"><label>โทร</label><input id="rcPhone"></div>
+      <div class="f span4"><label>ที่อยู่ผู้จ่ายเงิน</label><input id="rcAddr"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>รายการ</h3>
+    <table class="items rcit">
+      <thead><tr><th style="width:36px">#</th><th>รายการ</th><th class="n" style="width:80px">จำนวน</th><th class="n" style="width:130px">ราคา/หน่วย</th><th class="n" style="width:130px">จำนวนเงิน</th><th style="width:40px"></th></tr></thead>
+      <tbody id="rcRows"></tbody>
+    </table>
+    <button class="btn sm" id="rcAddRow" style="margin-top:8px">+ เพิ่มรายการ</button>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:14px">
+      <div class="form" style="flex:1;min-width:300px;grid-template-columns:1fr 1fr">
+        <div class="f"><label>รับชำระโดย</label><select id="rcMethod"><option value="cash">เงินสด</option><option value="transfer">โอนเงิน</option><option value="cheque">เช็ค</option></select></div>
+        <div class="f"><label>เลขที่เช็ค / เลขอ้างอิงการโอน</label><input id="rcRef"></div>
+        <div class="f"><label>ผู้รับเงิน (ชื่อที่พิมพ์บนใบเสร็จ)</label><input id="rcRecv"></div>
+        <div class="f"><label>หมายเหตุ</label><input id="rcNote"></div>
+      </div>
+      <div class="totals" id="rcTotals"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
+      <button class="btn" id="rcClear">ล้างฟอร์ม / ใบใหม่</button>
+      <button class="btn pri" id="rcSave">💾 บันทึก</button>
+      <button class="btn gold" id="rcSavePrint">💾 บันทึก + พิมพ์ใบเสร็จ</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>ใบเสร็จรับเงินที่ออกแล้ว</h3>
+    <div class="tools"><input id="rcSearch" placeholder="🔍 ค้นหา เลขที่ / ผู้จ่ายเงิน / รายการ" style="flex:1;min-width:200px"><button class="btn" id="rcCsv">⬇️ Excel (CSV)</button></div>
+    <div style="overflow:auto"><table id="rcTable"></table></div>
+  </div>
+</section>
+
 <!-- REPORT -->
 <section class="page" id="p-report">
   <h2 id="repTitle">รายงานบัญชี</h2>
@@ -413,7 +468,7 @@ textarea.mono{font-family:Consolas,monospace;font-size:12px}
 </section>
 </main>
 
-<datalist id="payeeList"></datalist>
+<datalist id="payeeList"></datalist><datalist id="rcPayerList"></datalist>
 
 <div class="modal" id="modal"><div class="box">
   <div class="bar">
@@ -440,7 +495,7 @@ const DEF_FROMS=['เงินสดหน้าร้าน','เงินส�
 const SEED={"cats": ["นักดนตรี", "ซาวด์", "เครื่องดื่ม", "ครัว", "ขนม", "ดื่ม PR", "ดื่มเซลล์", "MKT / กิจกรรม", "ปรับปรุงร้าน", "เงินเดือน", "เช่า/น้ำ/ไฟ/เน็ต", "น้ำแข็ง", "แก๊ส", "วัสดุสิ้นเปลือง / ของใช้", "อื่นๆ"], "froms": ["เงินสดหน้าร้าน", "บัญชีกสิกร (ร้าน)", "บัญชีบัตรเครดิต", "เงินสดย่อย"], "payees": [], "exp": [], "inc": [], "partners": [], "bal": {}};
 const SEED_VER=2;
 let db=load();
-function blank(){return{settings:{name:'ร้านเฟี้ยว',nameEn:'FEAW Music & Restaurant',addr:'295,297,299 ถ.ประเสริฐมนูกิจ แขวงจรเข้บัว เขตลาดพร้าว กรุงเทพฯ 10230',phone:'',tax:'',prefix:'PV',prep:'',cardFee:2.568},cats:SEED.cats.slice(),froms:DEF_FROMS.slice(),payees:[],exp:[],inc:[],partners:[],capital:[],bal:{},seedVer:SEED_VER}}
+function blank(){return{settings:{name:'ร้านเฟี้ยว',nameEn:'FEAW Music & Restaurant',addr:'295,297,299 ถ.ประเสริฐมนูกิจ แขวงจรเข้บัว เขตลาดพร้าว กรุงเทพฯ 10230',phone:'',tax:'',prefix:'PV',prep:'',cardFee:2.568},cats:SEED.cats.slice(),froms:DEF_FROMS.slice(),payees:[],exp:[],inc:[],rc:[],partners:[],capital:[],bal:{},seedVer:SEED_VER}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.exp){const S=JSON.parse(JSON.stringify(SEED));if(!d.inc)d.inc=S.inc;if(!d.partners)d.partners=S.partners;if(!d.bal)d.bal=S.bal;if(!d.capital)d.capital=[];if((d.seedVer||1)<SEED_VER)mergeSeed(d,S);const b=blank();d.settings=Object.assign(b.settings,d.settings);return Object.assign(b,d)}}catch(e){}const x=seeded();x.seedVer=SEED_VER;return x}
 function mergeSeed(d,S){
   const userExp=d.exp.filter(e=>!/^imp/.test(e.id)),userInc=d.inc.filter(r=>!/^inc\d{8}$/.test(r.id));
@@ -547,7 +602,7 @@ let curPage='dash';
 function go(p){curPage=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));render();window.scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)};
 $('pMonth').onchange=$('pYear').onchange=()=>render();
-function render(){refreshLists();if(curPage==='dash')renderDash();if(curPage==='income')renderIncome();if(curPage==='list')renderList();if(curPage==='report')renderReport();if(curPage==='settings')renderSettings()}
+function render(){refreshLists();if(curPage==='dash')renderDash();if(curPage==='income')renderIncome();if(curPage==='list')renderList();if(curPage==='report')renderReport();if(curPage==='settings')renderSettings();if(curPage==='rc')renderRc()}
 function refreshLists(){
   $('payeeList').innerHTML=db.payees.map(p=>`<option value="${esc(p.name)}">`).join('');
   const lc=$('lCat'),v=lc.value;lc.innerHTML='<option value="">ทุกหมวด</option>'+db.cats.map(c=>`<option>${esc(c)}</option>`).join('');lc.value=v;
@@ -574,13 +629,13 @@ $('iSave').onclick=()=>{const r=readInc();if(!r.date)return uiAlert('กรุ�
   const d=new Date(r.date+'T00:00');d.setDate(d.getDate()+1);$('iDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');incForm(db.inc.find(x=>x.date===$('iDate').value)||null);renderIncome()};
 function renderIncome(){
   $('incTitle').textContent='รายรับรายวัน — '+periodLabel();
-  const L=db.inc.filter(inPeriod).sort((a,b)=>a.date.localeCompare(b.date)),EX=expByKey(d=>d);const T={cash:0,transfer:0,card:0,cardNet:0,other:0,tot:0,ex:0};
-  const rows=L.map(r=>{const t=incTotal(r),ex=EX[r.date]||0;['cash','transfer','card','cardNet','other'].forEach(k=>T[k]+=n0(r[k]));T.tot+=t;T.ex+=ex;
-    return `<tr class="click" data-d="${r.date}"><td>${dTH(r.date)}${r.note?`<div class="muted" style="font-size:12px">${esc(r.note)}</div>`:''}</td><td class="n">${fm(r.cash)}</td><td class="n">${fm(r.transfer)}</td><td class="n hm">${n0(r.card)?fm(r.card):'-'}</td><td class="n">${n0(r.cardNet)?fm(r.cardNet):'-'}</td><td class="n hm">${n0(r.other)?fm(r.other):'-'}</td><td class="n"><b>${fm(t)}</b></td><td class="n hm">${fm(ex)}</td><td class="n ${t-ex>=0?'pos':'neg'}">${fm(t-ex)}</td><td class="act"><button class="btn sm danger" data-del="${r.date}">🗑</button></td></tr>`}).join('');
+  const L=incAll().filter(inPeriod).sort((a,b)=>a.date.localeCompare(b.date)||(a.rc?1:0)-(b.rc?1:0)),EX=expByKey(d=>d);const T={cash:0,transfer:0,card:0,cardNet:0,other:0,tot:0,ex:0};
+  const rows=L.map(r=>{const t=incTotal(r),ex=r.rc?0:(EX[r.date]||0);['cash','transfer','card','cardNet','other'].forEach(k=>T[k]+=n0(r[k]));T.tot+=t;T.ex+=ex;
+    return `<tr class="click" data-d="${r.date}"${r.rc?` data-rc="${r.rc}" style="background:#fbf6ec"`:""}><td>${dTH(r.date)}${r.note?`<div class="muted" style="font-size:12px">${esc(r.note)}</div>`:''}</td><td class="n">${fm(r.cash)}</td><td class="n">${fm(r.transfer)}</td><td class="n hm">${n0(r.card)?fm(r.card):'-'}</td><td class="n">${n0(r.cardNet)?fm(r.cardNet):'-'}</td><td class="n hm">${n0(r.other)?fm(r.other):'-'}</td><td class="n"><b>${fm(t)}</b></td><td class="n hm">${r.rc?'-':fm(ex)}</td><td class="n ${t-ex>=0?'pos':'neg'}">${fm(t-ex)}</td><td class="act">${r.rc?'🧾':`<button class="btn sm danger" data-del="${r.date}">🗑</button>`}</td></tr>`}).join('');
   $('iTable').innerHTML=`<thead><tr><th>วันที่</th><th class="n">เงินสด</th><th class="n">โอน</th><th class="n hm">บัตร(รูด)</th><th class="n">บัตร(รับจริง)</th><th class="n hm">อื่นๆ</th><th class="n">รวมรายรับ</th><th class="n hm">รายจ่าย</th><th class="n">กำไร/วัน</th><th class="act"></th></tr></thead>
    <tbody>${rows||'<tr><td colspan="10" class="empty">ยังไม่มีรายรับใน '+periodLabel()+'</td></tr>'}</tbody>
    ${L.length?`<tfoot><tr><th>รวม ${L.length} วัน</th><th class="n">${fm(T.cash)}</th><th class="n">${fm(T.transfer)}</th><th class="n hm">${fm(T.card)}</th><th class="n">${fm(T.cardNet)}</th><th class="n hm">${fm(T.other)}</th><th class="n">${fm(T.tot)}</th><th class="n hm">${fm(T.ex)}</th><th class="n ${T.tot-T.ex>=0?'pos':'neg'}">${fm(T.tot-T.ex)}</th><th class="act"></th></tr></tfoot>`:''}`;
-  $('iTable').querySelectorAll('tr.click').forEach(tr=>tr.onclick=ev=>{const del=ev.target.dataset.del;if(del)return ask('ลบรายรับวันที่ '+dTH(del)+' ?',()=>{db.inc=db.inc.filter(x=>x.date!==del);save();renderIncome()},{danger:1,yes:'ลบ'});incForm(db.inc.find(x=>x.date===tr.dataset.d));window.scrollTo({top:0,behavior:'smooth'})});
+  $('iTable').querySelectorAll('tr.click').forEach(tr=>tr.onclick=ev=>{if(tr.dataset.rc)return openRc(tr.dataset.rc);const del=ev.target.dataset.del;if(del)return ask('ลบรายรับวันที่ '+dTH(del)+' ?',()=>{db.inc=db.inc.filter(x=>x.date!==del);save();renderIncome()},{danger:1,yes:'ลบ'});incForm(db.inc.find(x=>x.date===tr.dataset.d));window.scrollTo({top:0,behavior:'smooth'})});
   if($('iTable').querySelector('.act'))$('iTable').querySelectorAll('.act').forEach(x=>x.style.display='');
 }
 $('iCsv').onclick=()=>{const rows=[['วันที่','เงินสด','เงินโอน','บัตรเครดิต(รูด)','บัตร(รับจริง)','อื่นๆ','รวมรายรับ','หมายเหตุ']];db.inc.filter(inPeriod).sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>rows.push([dTH(r.date),r.cash,r.transfer,r.card,r.cardNet,r.other,incTotal(r),r.note]));dlCSV(rows,'FEAW_รายรับ_'+periodLabel().replace(/ /g,'_')+'.csv')};
@@ -588,7 +643,7 @@ $('iCsv').onclick=()=>{const rows=[['วันที่','เงินสด','�
 /* ---- income vs expense chart & balance ---- */
 function renderIE(){
   const byMonth=$('pMonth').value==='all';const key=d=>byMonth?d.slice(0,7):d;
-  const I={};db.inc.filter(inPeriod).forEach(r=>{const k=key(r.date);I[k]=(I[k]||0)+incTotal(r)});
+  const I={};incAll().filter(inPeriod).forEach(r=>{const k=key(r.date);I[k]=(I[k]||0)+incTotal(r)});
   const E={};db.exp.filter(inPeriod).forEach(e=>{const k=key(e.date);E[k]=(E[k]||0)+calc(e).total});
   const ks=[...new Set([...Object.keys(I),...Object.keys(E)])].sort();
   if(!ks.length){$('ieChart').innerHTML='<div class="empty">ไม่มีข้อมูล</div>';return}
@@ -610,7 +665,7 @@ function renderDash(){
   let tot=0,unpaid=0,unN=0,wht=0,cats={},pay={};
   L.forEach(e=>{const c=calc(e);tot+=c.total;wht+=c.wht;if(e.status==='unpaid'){unpaid+=c.net;unN++}
     const a=catAlloc(e);for(const k in a)cats[k]=(cats[k]||0)+a[k];pay[e.payee||'-']=(pay[e.payee||'-']||0)+c.total});
-  const IL=db.inc.filter(inPeriod),incT=IL.reduce((a,r)=>a+incTotal(r),0),pl=incT-tot;
+  const IL=incAll().filter(inPeriod),incT=IL.reduce((a,r)=>a+incTotal(r),0),pl=incT-tot;
   $('kpis').innerHTML=`<div class="kpi"><div class="l">รายรับรวม</div><div class="v">฿${fm(incT)}</div><div class="s">${IL.length} วัน · เฉลี่ย ${fm(IL.length?incT/IL.length:0)}/วัน</div></div>
    <div class="kpi"><div class="l">ค่าใช้จ่ายรวม</div><div class="v">฿${fm(tot)}</div><div class="s">${L.length} ใบสำคัญจ่าย</div></div>
    <div class="kpi ${pl>=0?'green':'red'}"><div class="l">${pl>=0?'กำไร':'ขาดทุน'}</div><div class="v">฿${fm(pl)}</div><div class="s">รายรับ − รายจ่าย</div></div>
@@ -925,7 +980,7 @@ function aggregate(){
     const tk=byMonth?e.date.slice(0,7):e.date;trend[tk]=(trend[tk]||0)+c.total});
   return{L,T,cat,pay,meth,whtRows,trend,byMonth};
 }
-function plData(){const A=aggregate();const IL=db.inc.filter(inPeriod);const S={cash:0,transfer:0,cardNet:0,card:0,other:0};IL.forEach(r=>Object.keys(S).forEach(k=>S[k]+=n0(r[k])));
+function plData(){const A=aggregate();const IL=incAll().filter(inPeriod);const S={cash:0,transfer:0,cardNet:0,card:0,other:0};IL.forEach(r=>Object.keys(S).forEach(k=>S[k]+=n0(r[k])));
   const inc=S.cash+S.transfer+S.cardNet+S.other;return{A,S,inc,exp:A.T,pl:inc-A.T,days:IL.length}}
 function plHTML(P){const ce=Object.entries(P.A.cat).sort((a,b)=>b[1]-a[1]);
   return `<table class="pl"><tr class="h"><td colspan="2">รายรับ</td></tr><tr><td>เงินสด</td><td class="n">${fm(P.S.cash)}</td></tr><tr><td>เงินโอน</td><td class="n">${fm(P.S.transfer)}</td></tr>
@@ -934,7 +989,7 @@ function plHTML(P){const ce=Object.entries(P.A.cat).sort((a,b)=>b[1]-a[1]);
   ${ce.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${fm(v)}</td></tr>`).join('')}<tr class="t"><td>รวมค่าใช้จ่าย</td><td class="n">${fm(P.exp)}</td></tr>
   <tr class="g"><td>${P.pl>=0?'กำไรสุทธิ':'ขาดทุนสุทธิ'}</td><td class="n ${P.pl>=0?'pos':'neg'}">${fm(P.pl)}</td></tr></table>`}
 function partHTML(P){const ps=db.partners||[];if(!ps.length)return '<div class="empty">ยังไม่มีหุ้นส่วน — เพิ่มได้ที่ ⚙️ ตั้งค่า</div>';
-  const cap={};(db.capital||[]).forEach(c=>{const x=cap[c.partner]=cap[c.partner]||{inv:0,div:0};if(c.type==='ลงทุน'||c.type==='เพิ่มทุน')x.inv+=n0(c.amount);if(c.type==='ถอนทุน')x.inv-=n0(c.amount);if(c.type==='ปันผล')x.div+=n0(c.amount)});
+  const cap={};capAll().forEach(c=>{const x=cap[c.partner]=cap[c.partner]||{inv:0,div:0};if(c.type==='ลงทุน'||c.type==='เพิ่มทุน')x.inv+=n0(c.amount);if(c.type==='ถอนทุน')x.inv-=n0(c.amount);if(c.type==='ปันผล')x.div+=n0(c.amount)});
   const tp=ps.reduce((a,p)=>a+n0(p.pct),0);
   return `<p class="muted" style="margin-top:0;font-size:13px">${P.pl>=0?'กำไร':'ขาดทุน'} ${periodLabel()} ฿${fm(P.pl)} แบ่งตามสัดส่วนหุ้น${Math.abs(tp-100)>0.01?` <b class="neg">(รวมหุ้น ${tp}% ไม่ครบ 100%)</b>`:''}</p>
   <table><tr><th>หุ้นส่วน</th><th class="n">%</th><th class="n">ส่วนแบ่ง</th><th class="n hm">ทุนสุทธิ</th><th class="n hm">ปันผลรับแล้ว</th></tr>
@@ -979,9 +1034,9 @@ function renderPartners(){const ps=db.partners||(db.partners=[]);const tp=ps.red
   $('pAdd').onclick=()=>{ps.push({name:'หุ้นส่วนใหม่',pct:0});save();renderPartners();renderCap()};
   $('cPartner').innerHTML=ps.map(p=>`<option>${esc(p.name)}</option>`).join('');if(!$('cDate').value)$('cDate').value=today();
 }
-function renderCap(){const L=(db.capital||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
-  $('capTable').innerHTML=L.length?`<tr><th>วันที่</th><th>หุ้นส่วน</th><th>ประเภท</th><th class="n">จำนวน</th><th></th></tr>`+L.map(c=>`<tr><td>${dTH(c.date)}</td><td>${esc(c.partner)}${c.note?`<div class="muted" style="font-size:12px">${esc(c.note)}</div>`:''}</td><td>${esc(c.type)}</td><td class="n ${c.type==='ถอนทุน'||c.type==='ปันผล'?'neg':''}">${fm(c.amount)}</td><td><button class="btn sm danger" data-cdel="${c.id}">✕</button></td></tr>`).join(''):'<div class="empty">ยังไม่มีรายการ</div>';
-  $('capTable').querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>ask('ลบรายการนี้?',()=>{db.capital=db.capital.filter(c=>c.id!==b.dataset.cdel);save();renderCap()},{danger:1,yes:'ลบ'}))}
+function renderCap(){const L=capAll().slice().sort((a,b)=>b.date.localeCompare(a.date));
+  $('capTable').innerHTML=L.length?`<tr><th>วันที่</th><th>หุ้นส่วน</th><th>ประเภท</th><th class="n">จำนวน</th><th></th></tr>`+L.map(c=>`<tr><td>${dTH(c.date)}</td><td>${esc(c.partner)}${c.note?`<div class="muted" style="font-size:12px">${esc(c.note)}</div>`:''}</td><td>${esc(c.type)}</td><td class="n ${c.type==='ถอนทุน'||c.type==='ปันผล'?'neg':''}">${fm(c.amount)}</td><td>${c.rc?`<button class="btn sm" data-rco="${c.rc}" title="เปิดใบเสร็จ">🧾</button>`:`<button class="btn sm danger" data-cdel="${c.id}">✕</button>`}</td></tr>`).join(''):'<div class="empty">ยังไม่มีรายการ</div>';
+  $('capTable').querySelectorAll('[data-rco]').forEach(b=>b.onclick=()=>openRc(b.dataset.rco));$('capTable').querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>ask('ลบรายการนี้?',()=>{db.capital=db.capital.filter(c=>c.id!==b.dataset.cdel);save();renderCap()},{danger:1,yes:'ลบ'}))}
 $('cAdd').onclick=()=>{const a=n0($('cAmt').value);if(!$('cDate').value||!$('cPartner').value||!a)return uiAlert('กรุณาใส่วันที่ หุ้นส่วน และจำนวนเงิน');
   (db.capital=db.capital||[]).push({id:'c'+Date.now().toString(36),date:$('cDate').value,partner:$('cPartner').value,type:$('cType').value,amount:a,note:$('cNote').value.trim()});save();$('cAmt').value='';$('cNote').value='';renderCap();toast('บันทึกแล้ว')};
 
@@ -1068,6 +1123,189 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 
 /* ================= INIT ================= */
 initPeriod();refreshLists();clearForm();incForm(null);render();
+
+/* ================= RECEIPTS (ใบเสร็จรับเงิน) ================= */
+const RC_LINK={inc:'รายรับอื่นๆ',cap:'เงินลงทุนหุ้นส่วน',none:'ไม่บันทึกยอด'};
+function rcTotal(r){return r2((r.items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0))}
+function rcInc(){return (db.rc||[]).filter(r=>r.link==='inc'&&r.date).map(r=>({id:'rc_'+r.id,date:r.date,cash:0,transfer:0,card:0,cardNet:0,other:rcTotal(r),note:'ใบเสร็จ '+r.no+' · '+r.payer,rc:r.id}))}
+function incAll(){return db.inc.concat(rcInc())}
+function capAll(){return (db.capital||[]).concat((db.rc||[]).filter(r=>r.link==='cap'&&r.partner&&r.date).map(r=>({id:'rc_'+r.id,date:r.date,partner:r.partner,type:r.capType||'ลงทุน',amount:rcTotal(r),note:'ใบเสร็จ '+r.no,rc:r.id})))}
+function nextRcNo(date){
+  const[y,m]=(date||today()).split('-');const pre=(db.settings.rcPrefix||'RC')+String(+y+543).slice(-2)+m+'-';
+  let mx=0;(db.rc||[]).forEach(r=>{if(r.no&&r.no.startsWith(pre)){const n=parseInt(r.no.slice(pre.length));if(n>mx)mx=n}});
+  return pre+String(mx+1).padStart(3,'0');
+}
+const curUser=()=>typeof window.feawUser==='function'?(window.feawUser()||''):'';
+let rcEditId=null;
+function rcRowHTML(it={}){
+  return `<tr><td class="muted ix"></td><td><input class="iD" value="${esc(it.desc)}" placeholder="เช่น มัดจำจัดงานวันเกิด 20 ธ.ค."></td>
+  <td><input class="iQ" type="number" step="any" value="${it.qty??1}" style="text-align:right"></td>
+  <td><input class="iP" type="number" step="any" inputmode="decimal" value="${it.price??''}" style="text-align:right" placeholder="0.00"></td>
+  <td class="n iA">0.00</td><td><button class="btn sm danger iX" title="ลบแถว">✕</button></td></tr>`;
+}
+function rcAddRow(it){const tb=$('rcRows');tb.insertAdjacentHTML('beforeend',rcRowHTML(it));const tr=tb.lastElementChild;
+  tr.querySelector('.iX').onclick=()=>{tr.remove();if(!tb.children.length)rcAddRow();rcRecalc()};
+  tr.querySelectorAll('input').forEach(i=>i.oninput=rcRecalc);rcRecalc()}
+function rcRead(){
+  const items=[...$('rcRows').children].map(tr=>({desc:tr.querySelector('.iD').value.trim(),qty:+tr.querySelector('.iQ').value||0,price:+tr.querySelector('.iP').value||0})).filter(i=>i.desc||i.price);
+  return{date:$('rcDate').value,link:$('rcLink').value,partner:$('rcLink').value==='cap'?$('rcPartner').value:'',capType:$('rcLink').value==='cap'?$('rcCapType').value:'',
+    payer:$('rcPayer').value.trim(),tax:$('rcTax').value.trim(),phone:$('rcPhone').value.trim(),addr:$('rcAddr').value.trim(),
+    items,method:$('rcMethod').value,ref:$('rcRef').value.trim(),recv:$('rcRecv').value.trim(),note:$('rcNote').value.trim()};
+}
+function rcRecalc(){
+  [...$('rcRows').children].forEach((tr,i)=>{tr.querySelector('.ix').textContent=i+1;tr.querySelector('.iA').textContent=fm((+tr.querySelector('.iQ').value||0)*(+tr.querySelector('.iP').value||0))});
+  const f=rcRead(),t=rcTotal(f);
+  $('rcTotals').innerHTML=`<div class="net"><span>รวมเงินที่ได้รับ</span><span>฿${fm(t)}</span></div><div class="words">(${bahtText(t)})</div>
+   <div class="muted" style="font-size:12.5px;margin-top:6px">${f.link==='inc'?'ยอดนี้จะรวมใน “รายรับอื่นๆ” ของวันที่รับเงิน':f.link==='cap'?'ยอดนี้จะรวมใน “เงินลงทุน” ของ '+esc(f.partner||'หุ้นส่วน'):'ไม่นำยอดไปรวมในบัญชี (เช่น รายรับที่บันทึกในยอดขายประจำวันแล้ว)'}</div>`;
+}
+function rcSyncLink(){const cap=$('rcLink').value==='cap';$('rcCapBox').style.display=cap?'':'none';
+  const ps=db.partners||[],v=$('rcPartner').value;$('rcPartner').innerHTML=ps.map(p=>`<option>${esc(p.name)}</option>`).join('');if(v)$('rcPartner').value=v;
+  if(cap&&!$('rcPayer').value&&$('rcPartner').value)$('rcPayer').value=$('rcPartner').value;rcRecalc()}
+function rcFill(r,keep){
+  rcEditId=keep?r.id:null;
+  $('rcDate').value=keep?r.date:today();$('rcLink').value=r.link||'inc';$('rcPayer').value=r.payer||'';$('rcTax').value=r.tax||'';$('rcPhone').value=r.phone||'';$('rcAddr').value=r.addr||'';
+  $('rcMethod').value=r.method||'cash';$('rcRef').value=keep?(r.ref||''):'';$('rcRecv').value=r.recv||curUser()||db.settings.prep||'';$('rcNote').value=r.note||'';
+  rcSyncLink();if(r.partner)$('rcPartner').value=r.partner;$('rcCapType').value=r.capType||'ลงทุน';
+  $('rcRows').innerHTML='';(r.items&&r.items.length?r.items:[null]).forEach(i=>rcAddRow(i||undefined));
+  $('rcNo').value=keep?r.no:nextRcNo($('rcDate').value);
+  $('rcTitle').textContent=keep?'แก้ไขใบเสร็จรับเงิน '+r.no:'ออกใบเสร็จรับเงิน';rcRecalc();
+}
+function rcSave(){
+  const f=rcRead();
+  if(!f.date)return uiAlert('กรุณาใส่วันที่'),null;
+  if(!f.payer)return uiAlert('กรุณาใส่ชื่อผู้จ่ายเงิน (ได้รับเงินจาก)'),$('rcPayer').focus(),null;
+  if(!f.items.length||!rcTotal(f))return uiAlert('กรุณาใส่รายการและจำนวนเงิน'),null;
+  if(f.link==='cap'&&!f.partner)return uiAlert('กรุณาเลือกหุ้นส่วน (เพิ่มหุ้นส่วนได้ที่ ⚙️ ตั้งค่า)'),null;
+  db.rc=db.rc||[];let r;
+  if(rcEditId){r=db.rc.find(x=>x.id===rcEditId);const oldPre=r.no.slice(0,-3);Object.assign(r,f);if(oldPre!==nextRcNo(f.date).slice(0,-3))r.no=nextRcNo(f.date);r.updatedAt=Date.now()}
+  else{r=Object.assign({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),no:nextRcNo(f.date),createdAt:Date.now(),by:curUser()},f);db.rc.push(r)}
+  save();initPeriod();toast('บันทึก '+r.no+' แล้ว');return r;
+}
+function rcClear(){rcFill({},false);$('rcPayer').focus()}
+function renderRc(){
+  if(!$('rcRows').children.length)rcFill({},false);else rcSyncLink();
+  $('rcPayerList').innerHTML=[...new Set((db.rc||[]).map(r=>r.payer).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
+  const q=$('rcSearch').value.trim().toLowerCase();
+  const L=(db.rc||[]).filter(inPeriod).filter(r=>!q||[r.no,r.payer,r.note,...r.items.map(i=>i.desc)].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no));
+  let T=0;const rows=L.map(r=>{const t=rcTotal(r);T+=t;
+    return `<tr class="click" data-id="${r.id}"><td class="docno">${esc(r.no)}<div class="mdate">${dTH(r.date)}</div></td><td class="hm">${dTH(r.date)}</td><td>${esc(r.payer)}<div class="muted" style="font-size:12px">${esc(r.items.map(i=>i.desc).filter(Boolean).join(', ').slice(0,70))}</div></td>
+    <td class="hm"><span class="chip">${RC_LINK[r.link]||''}${r.link==='cap'?' · '+esc(r.partner):''}</span></td><td class="hm">${METHOD[r.method]||''}</td><td class="n"><b>${fm(t)}</b></td>
+    <td class="act" style="white-space:nowrap"><button class="btn sm" data-a="print">🖨️</button> <button class="btn sm danger" data-a="del">🗑</button></td></tr>`}).join('');
+  $('rcTable').innerHTML=`<thead><tr><th>เลขที่</th><th class="hm">วันที่</th><th>ได้รับเงินจาก / รายการ</th><th class="hm">บันทึกเป็น</th><th class="hm">รับชำระโดย</th><th class="n">จำนวนเงิน</th><th class="act"></th></tr></thead>
+  <tbody>${rows||'<tr><td colspan="7" class="empty">ยังไม่มีใบเสร็จใน '+periodLabel()+'</td></tr>'}</tbody>
+  ${L.length?`<tfoot><tr><th colspan="2">รวม ${L.length} ใบ</th><th class="hm"></th><th class="hm"></th><th class="hm"></th><th class="n">${fm(T)}</th><th class="act"></th></tr></tfoot>`:''}`;
+  $('rcTable').querySelectorAll('tr.click').forEach(tr=>tr.onclick=ev=>{const a=ev.target.dataset.a,r=db.rc.find(x=>x.id===tr.dataset.id);if(!r)return;
+    if(a==='print')printReceipts([r]);else if(a==='del')ask('ลบใบเสร็จ '+r.no+' ?',()=>{db.rc=db.rc.filter(x=>x.id!==r.id);save();if(rcEditId===r.id)rcFill({},false);renderRc();toast('ลบแล้ว')},{danger:1,yes:'ลบ'});
+    else{rcFill(r,true);window.scrollTo({top:0,behavior:'smooth'})}});
+}
+function openRc(id){const r=(db.rc||[]).find(x=>x.id===id);if(!r)return;go('rc');rcFill(r,true)}
+$('rcAddRow').onclick=()=>rcAddRow();
+$('rcLink').onchange=rcSyncLink;$('rcPartner').onchange=()=>{if(!rcEditId)$('rcPayer').value=$('rcPartner').value;rcRecalc()};
+$('rcDate').onchange=()=>{if(!rcEditId)$('rcNo').value=nextRcNo($('rcDate').value)};
+$('rcPayer').onchange=()=>{const last=(db.rc||[]).filter(r=>r.payer===$('rcPayer').value.trim()).sort((a,b)=>b.date.localeCompare(a.date))[0];if(last){if(!$('rcTax').value)$('rcTax').value=last.tax||'';if(!$('rcPhone').value)$('rcPhone').value=last.phone||'';if(!$('rcAddr').value)$('rcAddr').value=last.addr||''}};
+$('rcSearch').oninput=renderRc;
+$('rcClear').onclick=rcClear;
+$('rcSave').onclick=()=>{const r=rcSave();if(r){rcFill({},false);renderRc()}};
+$('rcSavePrint').onclick=()=>{const r=rcSave();if(r){rcFill({},false);renderRc();printReceipts([r])}};
+$('rcCsv').onclick=()=>{const rows=[['เลขที่','วันที่','ได้รับเงินจาก','เลขผู้เสียภาษี','รายการ','จำนวนเงิน','รับชำระโดย','อ้างอิง','บันทึกเป็น','หุ้นส่วน','ผู้รับเงิน','หมายเหตุ']];
+  (db.rc||[]).filter(inPeriod).sort((a,b)=>(a.date+a.no).localeCompare(b.date+b.no)).forEach(r=>rows.push([r.no,dTH(r.date),r.payer,r.tax,r.items.map(i=>i.desc+(i.qty!==1?' x'+i.qty:'')).join(' / '),rcTotal(r),METHOD[r.method]||'',r.ref,RC_LINK[r.link]||'',r.partner,r.recv,r.note]));
+  dlCSV(rows,'FEAW_ใบเสร็จ_'+periodLabel().replace(/ /g,'_')+'.csv')};
+
+/* ---- receipt drawn on canvas ---- */
+function rcCanvas(r,paper){
+  const s=db.settings,t=rcTotal(r),FT='"Sarabun","Noto Sans Thai","Thonburi","Leelawadee UI",Tahoma,sans-serif';
+  const slip=paper==='slip';const W=slip?640:1240;
+  const BR='#4a2c1a',GD='#c9a227',GL='#e8cf7a',MU='#6b4226';
+  const cv=document.createElement('canvas');const x=cv.getContext('2d');
+  const font=(sz,b)=>x.font=`${b?'700 ':''}${sz}px ${FT}`;
+  const T=(tx,X,Y,sz,o={})=>{font(sz,o.b);x.fillStyle=o.c||'#000';x.textAlign=o.a||'left';x.textBaseline='alphabetic';x.fillText(String(tx??''),X,Y)};
+  const fit=(tx,w,sz,b)=>{tx=String(tx??'');font(sz,b);if(x.measureText(tx).width<=w)return tx;while(tx&&x.measureText(tx+'…').width>w)tx=tx.slice(0,-1);return tx+'…'};
+  const wrap=(tx,w,sz,b)=>{font(sz,b);const out=[];let line='';for(const ch of String(tx)){if(x.measureText(line+ch).width>w&&line){out.push(line);line=''}line+=ch}if(line)out.push(line);return out};
+  const L=(x1,y1,x2,y2,col,w,dash)=>{x.beginPath();x.setLineDash(dash||[]);x.strokeStyle=col||BR;x.lineWidth=w||2;x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([])};
+  const RR=(X,Y,w,h,rad,stroke,fill)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,rad):x.rect(X,Y,w,h);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}};
+  if(slip){
+    const lines=[];const add=(tx,o={})=>lines.push([tx,o]);
+    add(s.name,{b:1,sz:30,a:'center'});add(s.nameEn,{sz:22,a:'center'});wrap(s.addr,560,19).forEach(l=>add(l,{sz:19,a:'center'}));
+    if(s.phone)add('โทร '+s.phone,{sz:19,a:'center'});if(s.tax)add('เลขผู้เสียภาษี '+s.tax,{sz:19,a:'center'});add('---');
+    add('ใบเสร็จรับเงิน',{b:1,sz:30,a:'center'});add(['เลขที่',r.no],{sz:22,b:1});add(['วันที่',dTH(r.date)],{sz:22});
+    wrap('ได้รับเงินจาก: '+r.payer,580,22).forEach(l=>add(l,{sz:22}));if(r.tax)add('เลขผู้เสียภาษี: '+r.tax,{sz:20});add('---');
+    r.items.forEach(i=>{wrap(i.desc,580,21).forEach(l=>add(l,{sz:21}));add(['   '+i.qty+' x '+fm(i.price),fm(i.qty*i.price)],{sz:21})});add('---');
+    add(['รวมเงิน',fm(t)],{sz:28,b:1});wrap('('+bahtText(t)+')',580,19).forEach(l=>add(l,{sz:19,a:'center'}));add('---');
+    add('รับชำระโดย: '+(METHOD[r.method]||''),{sz:20});if(r.ref)add('อ้างอิง: '+r.ref,{sz:20});if(r.note)wrap('หมายเหตุ: '+r.note,580,19).forEach(l=>add(l,{sz:19}));
+    add('',{sz:50});add('..............................',{sz:22,a:'center'});add(r.recv?'('+r.recv+')':'',{sz:20,a:'center'});add('ผู้รับเงิน',{sz:22,a:'center'});
+    add('',{sz:16});add('ขอบคุณค่ะ',{sz:20,a:'center'});
+    const lh=o=>(o.sz||22)*1.5;cv.width=W;cv.height=40+lines.reduce((a,[tx,o])=>a+(tx==='---'?20:lh(o)),0)+30;
+    x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);let y=40;
+    lines.forEach(([tx,o])=>{if(tx==='---'){L(30,y+8,W-30,y+8,'#000',2,[6,5]);y+=20;return}y+=lh(o);
+      if(Array.isArray(tx)){T(tx[0],30,y-8,o.sz,{b:o.b});T(tx[1],W-30,y-8,o.sz,{b:o.b,a:'right'})}else T(tx,o.a==='center'?W/2:30,y-8,o.sz,{b:o.b,a:o.a})});
+    return cv;
+  }
+  const H=1754,M=70,Z=1.5;cv.width=W*Z;cv.height=H*Z;x.scale(Z,Z);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.beginPath();x.arc(M+50,M+50,50,0,7);x.fillStyle=BR;x.fill();x.lineWidth=6;x.strokeStyle=GD;x.stroke();
+  T('FEAW',M+50,M+60,26,{b:1,c:GL,a:'center'});
+  T(s.name,M+120,M+34,36,{b:1,c:BR});T(s.nameEn,M+120,M+66,22,{c:'#8a6a3a'});T(fit(s.addr,560,20),M+120,M+94,20);
+  if(s.phone||s.tax)T(fit((s.phone?'โทร '+s.phone+'   ':'')+(s.tax?'เลขผู้เสียภาษี '+s.tax:''),560,20),M+120,M+120,20);
+  T('ใบเสร็จรับเงิน',W-M,M+48,54,{b:1,c:BR,a:'right'});T('R E C E I P T',W-M,M+78,17,{c:'#8a6a3a',a:'right'});
+  RR(W-M-330,M+92,330,92,10,BR);L(W-M-330,M+138,W-M,M+138,'#cdb89a',2);
+  T('เลขที่',W-M-312,M+125,21,{b:1,c:MU});T(r.no,W-M-18,M+125,24,{b:1,a:'right'});T('วันที่',W-M-312,M+171,21,{b:1,c:MU});T(dTHlong(r.date),W-M-18,M+171,21,{a:'right'});
+  L(M,M+200,W-M,M+200,BR,6);
+  let y=M+222;RR(M,y,W-2*M,138,10,BR);
+  T('ได้รับเงินจาก :',M+16,y+38,22,{b:1,c:MU});T(fit(r.payer,880,27,1),M+180,y+38,27,{b:1});
+  T('ที่อยู่ :',M+16,y+78,21,{b:1,c:MU});T(fit(r.addr||'-',980,21),M+100,y+78,21);
+  T('เลขผู้เสียภาษี :',M+16,y+118,21,{b:1,c:MU});T(fit(r.tax||'-',400,21),M+175,y+118,21);
+  if(r.phone){T('โทร :',M+620,y+118,21,{b:1,c:MU});T(fit(r.phone,400,21),M+690,y+118,21)}
+  y+=160;const cols=[70,0,110,170,190];cols[1]=W-2*M-cols.reduce((a,b)=>a+b,0);const xs=[M];cols.forEach(w=>xs.push(xs[xs.length-1]+w));
+  x.fillStyle=BR;x.fillRect(M,y,W-2*M,48);['ลำดับ','รายการ','จำนวน','ราคา/หน่วย','จำนวนเงิน'].forEach((h,i)=>T(h,(xs[i]+xs[i+1])/2,y+33,20,{b:1,c:'#fff',a:'center'}));
+  const rows=Math.max(8,r.items.length),rh=Math.min(50,Math.floor(560/rows));const ty=y+48;
+  for(let k=0;k<rows;k++){const yy=ty+k*rh;const i=r.items[k];L(M,yy+rh,W-M,yy+rh,'#d8c7aa',1,[3,4]);
+    if(i){const by=yy+rh*0.68;T(k+1,(xs[0]+xs[1])/2,by,20,{a:'center'});T(fit(i.desc,cols[1]-16,20),xs[1]+8,by,20);
+      T(i.qty,xs[3]-10,by,20,{a:'right'});T(fm(i.price),xs[4]-10,by,20,{a:'right'});T(fm(i.qty*i.price),xs[5]-10,by,20,{a:'right'})}}
+  const tb=ty+rows*rh;xs.forEach(X=>L(X,y,X,tb,BR,2));L(M,tb,W-M,tb,BR,2);
+  const sw=440,sx=W-M-sw,sh=64;x.fillStyle='#fbf6ec';x.fillRect(M,tb,W-2*M-sw,sh);RR(M,tb,W-2*M,sh,0,BR);
+  const bt=wrap('( '+bahtText(t)+' )',W-2*M-sw-30,22,1);bt.forEach((l,k)=>T(l,M+16,tb+sh/2+8+(k-(bt.length-1)/2)*30,22,{b:1}));
+  x.fillStyle=BR;x.fillRect(sx,tb,sw,sh);T('รวมเงินทั้งสิ้น',sx+16,tb+42,24,{b:1,c:'#fff'});T(fm(t),W-M-16,tb+42,28,{b:1,c:'#fff',a:'right'});
+  y=tb+sh+22;const ph=r.note?132:96;RR(M,y,W-2*M,ph,10,BR);
+  const cb=(X,on)=>{x.lineWidth=2;x.strokeStyle='#000';x.strokeRect(X,y+20,22,22);if(on)T('✓',X+11,y+39,22,{b:1,a:'center'})};
+  T('รับชำระโดย :',M+16,y+40,21,{b:1,c:MU});cb(M+170,r.method==='cash');T('เงินสด',M+202,y+40,21);cb(M+320,r.method==='transfer');T('โอนเงิน',M+352,y+40,21);cb(M+480,r.method==='cheque');T('เช็ค',M+512,y+40,21);
+  T((r.method==='cheque'?'เลขที่เช็ค / ธนาคาร':'เลขอ้างอิง')+' :',M+16,y+80,21,{b:1,c:MU});T(fit(r.ref||'..................................................',700,21),M+(r.method==='cheque'?235:140),y+80,21);
+  if(r.note){T('หมายเหตุ :',M+16,y+118,21,{b:1,c:MU});T(fit(r.note,950,20),M+130,y+118,20)}
+  y+=ph+40;const gw=(W-2*M-40)/2;[['ผู้จ่ายเงิน',''],['ผู้รับเงิน',r.recv]].forEach(([n,nm],k)=>{const X=M+k*(gw+40);RR(X,y,gw,180,10,'#cdb89a');
+    T('ลงชื่อ ....................................................',X+gw/2,y+70,19,{a:'center'});T(nm?'('+fit(nm,gw-60,19)+')':'(....................................................)',X+gw/2,y+105,19,{a:'center'});
+    T(n,X+gw/2,y+138,21,{b:1,a:'center'});T('วันที่ ......../......../........',X+gw/2,y+166,17,{a:'center'})});
+  y+=210;T('ใบเสร็จรับเงินฉบับนี้จะสมบูรณ์เมื่อมีลายมือชื่อผู้รับเงิน'+(r.method==='cheque'?' และเช็คเรียกเก็บเงินได้แล้ว':''),M,y,17,{c:'#666'});
+  T(s.name+' · '+s.nameEn,M,H-40,16,{c:'#888'});T(r.no,W-M,H-40,16,{c:'#888',a:'right'});
+  return cv;
+}
+function rcName(list,paper){return 'ใบเสร็จ_'+(list.length===1?list[0].no:periodLabel().replace(/ /g,'_')+'_'+list.length+'ใบ')+(paper&&paper!=='A4'?'_'+paper:'')}
+async function rcPDF(list,paper){
+  db.settings.rcPaper=paper;save();hideSheet();const MM=72/25.4,pages=[];
+  for(const r of list){const cv=rcCanvas(r,paper==='slip'?'slip':'A4');
+    const pg=paper==='slip'?{pw:80*MM,ph:80*MM*cv.height/cv.width+8*MM,margin:4*MM}:paper==='A5'?{pw:148*MM,ph:210*MM,margin:6*MM}:{pw:210*MM,ph:297*MM,margin:10*MM};
+    pages.push(Object.assign(pg,{w:cv.width,h:cv.height,jpg:jpegBytes(cv)}))}
+  const blob=makePDF(pages),name=rcName(list,paper)+'.pdf';
+  if(IN_ART)saveVia(blob,name);else shareFile(blob,name,'ใบเสร็จรับเงิน');
+}
+function rcPrintNow(list,paper){
+  db.settings.rcPaper=paper;save();const p=$('print');p.className='rcp';
+  const cvs=list.map(r=>rcCanvas(r,paper==='slip'?'slip':'A4'));
+  if(paper==='slip'){const c=cvs[0];setPage(`size:80mm ${Math.ceil(72*c.height/c.width+8)}mm;margin:3mm 4mm`)}
+  else setPage(paper==='A5'?'size:A5;margin:6mm':'size:A4;margin:10mm');
+  p.innerHTML=cvs.map(c=>`<div class="rci${paper==='slip'?' s':''}"><img src="${c.toDataURL('image/png')}"></div>`).join('');
+  hideSheet();firePrint(rcName(list,paper));
+}
+function printReceipts(list){
+  if(!list.length)return;const paper=db.settings.rcPaper||'A5',one=list.length===1;
+  showSheet(`<h3 style="margin-top:0">🖨️ ใบเสร็จรับเงิน ${one?esc(list[0].no)+' · ฿'+fm(rcTotal(list[0])):list.length+' ใบ'}</h3>
+   <div class="popt">${[['A4','A4','เต็มแผ่น'],['A5','A5','ครึ่งแผ่น'],['slip','สลิป 80มม.','เครื่องพิมพ์ใบเสร็จ']].map(([v,tx,d])=>`<label><input type="radio" name="rpp" value="${v}" ${v===paper?'checked':''}>${tx}<br><small class="muted">${d}</small></label>`).join('')}</div>
+   <button class="btn gold" style="width:100%;margin-bottom:8px" id="rpPdf">📄 ดาวน์โหลด PDF</button>
+   ${IN_ART?'':'<button class="btn pri" style="width:100%;margin-bottom:8px" id="rpGo">🖨️ สั่งพิมพ์ทันที</button>'}
+   ${one?`<button class="btn pri" style="width:100%;margin-bottom:8px" id="rpImg">🖼️ บันทึกเป็นรูป / ส่ง LINE ให้ลูกค้า</button>`:''}
+   <button class="btn" style="width:100%" onclick="hideSheet()">ยกเลิก</button>`);
+  const sel=()=>document.querySelector('input[name=rpp]:checked').value;
+  if($('rpGo'))$('rpGo').onclick=()=>rcPrintNow(list,sel());
+  $('rpPdf').onclick=()=>rcPDF(list,sel());
+  if(one)$('rpImg').onclick=()=>{const pp=sel();db.settings.rcPaper=pp;save();rcCanvas(list[0],pp==='slip'?'slip':'A4').toBlob(b=>{hideSheet();shareFile(b,rcName(list,'')+'.png','ใบเสร็จรับเงิน '+list[0].no)},'image/png')};
+}
 </script>
 <script>
 /* ================= ONLINE (Supabase) — shared data for the whole team ================= */
@@ -1079,7 +1317,7 @@ const LS={sess:'feaw_sb_session',synced:'feaw_sb_synced',last:'feaw_sb_lastpull'
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-let sess=lsGet(LS.sess,null),synced=new Map(Object.entries(lsGet(LS.synced,{}))),lastPull=lsGet(LS.last,''),USER=lsGet(LS.user,'');
+window.feawUser=()=>USER;let sess=lsGet(LS.sess,null),synced=new Map(Object.entries(lsGet(LS.synced,{}))),lastPull=lsGet(LS.last,''),USER=lsGet(LS.user,'');
 let syncing=false,again=false,timer=null,online=false,firstSyncDone=false,hold=false;
 
 /* ---------- UI: gate, status chip, user chip ---------- */
@@ -1165,15 +1403,16 @@ function toRecords(d){const m=new Map();
   (d.exp||[]).forEach(e=>m.set('exp:'+e.id,{kind:'exp',data:e}));
   (d.inc||[]).forEach(r=>m.set('inc:'+r.id,{kind:'inc',data:r}));
   (d.capital||[]).forEach(c=>m.set('cap:'+c.id,{kind:'cap',data:c}));
+  (d.rc||[]).forEach(r=>m.set('rc:'+r.id,{kind:'rc',data:r}));
   m.set('cfg:main',{kind:'cfg',data:{settings:d.settings,cats:d.cats,froms:d.froms,payees:d.payees,partners:d.partners,bal:d.bal}});
   return m}
 function applyRow(row){
-  const [kind,...rest]=row.id.split(':'),id=rest.join(':'),arr=kind==='exp'?'exp':kind==='inc'?'inc':kind==='cap'?'capital':null;
+  const [kind,...rest]=row.id.split(':'),id=rest.join(':'),arr=kind==='exp'?'exp':kind==='inc'?'inc':kind==='cap'?'capital':kind==='rc'?'rc':null;
   if(kind==='cfg'){if(!row.deleted){const c=row.data;['cats','froms','payees','partners','bal'].forEach(k=>{if(c[k]!==undefined)db[k]=c[k]});if(c.settings)db.settings=Object.assign(blank().settings,c.settings)}return}
   if(!arr)return;db[arr]=db[arr]||[];const i=db[arr].findIndex(x=>x.id===id);
   if(row.deleted){if(i>=0)db[arr].splice(i,1)}else if(i>=0)db[arr][i]=row.data;else db[arr].push(row.data);
 }
-const summ=(kind,x)=>!x?'':kind==='exp'?`${x.no||''} ${x.payee||''} ${fm(calc(x).net)}`:kind==='inc'?`${dTH(x.date)} รายรับ ${fm(incTotal(x))}`:kind==='cap'?`${x.partner||''} ${x.type||''} ${fm(x.amount)}`:'ตั้งค่า/ข้อมูลร้าน';
+const summ=(kind,x)=>!x?'':kind==='exp'?`${x.no||''} ${x.payee||''} ${fm(calc(x).net)}`:kind==='inc'?`${dTH(x.date)} รายรับ ${fm(incTotal(x))}`:kind==='cap'?`${x.partner||''} ${x.type||''} ${fm(x.amount)}`:kind==='rc'?`ใบเสร็จ ${x.no||''} ${x.payer||''} ${fm(rcTotal(x))}`:'ตั้งค่า/ข้อมูลร้าน';
 
 /* ---------- sync ---------- */
 function persistSync(){lsSet(LS.synced,Object.fromEntries(synced));lsSet(LS.last,lastPull)}
