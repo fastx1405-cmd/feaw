@@ -458,7 +458,7 @@ textarea.mono{font-family:Consolas,monospace;font-size:12px}
       <h3>สำรอง / กู้คืนข้อมูล</h3>
       <p class="muted" style="margin-top:0">ข้อมูลเก็บไว้ในเบราว์เซอร์เครื่องนี้ ควรกดสำรองเป็นไฟล์ทุกสิ้นเดือน</p>
       <div class="tools"><button class="btn pri" id="bExport">⬇️ สำรองข้อมูล (.json)</button>
-      <label class="btn">⬆️ กู้คืนจากไฟล์<input type="file" id="bImport" accept=".json" hidden></label>
+      <label class="btn">⬆️ กู้คืน / นำเข้าอัปเดต<input type="file" id="bImport" accept=".json" hidden></label>
       <button class="btn danger" id="bClear">ลบข้อมูลทั้งหมด</button></div>
     </div>
     <div class="card">
@@ -1059,7 +1059,7 @@ function renderSettings(){
 $('sSave').onclick=()=>{Object.assign(db.settings,{name:$('sName').value,nameEn:$('sNameEn').value,addr:$('sAddr').value,phone:$('sPhone').value,tax:$('sTax').value,prefix:$('sPrefix').value.trim()||'PV',prep:$('sPrep').value,paper:$('sPaper').value,cardFee:n0($('sFee').value)});save();toast('บันทึกข้อมูลร้านแล้ว')};
 $('sSaveCats').onclick=()=>{const c=$('sCats').value.split('\n').map(x=>x.trim()).filter(Boolean),f=$('sFroms').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!c.length||!f.length)return alert('ต้องมีอย่างน้อย 1 รายการ');db.cats=c;db.froms=f;save();refreshLists();toast('บันทึกหมวดแล้ว')};
 $('bExport').onclick=()=>{const d=new Date();(matchMedia('(max-width:760px)').matches?shareFile:dl)(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}),`FEAW_Expense_backup_${d.getFullYear()+543}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`)};
-$('bImport').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.exp)throw 0;ask(`กู้คืน ${d.exp.length} ใบสำคัญจ่าย?\n(ข้อมูลปัจจุบันจะถูกแทนที่)`,()=>{db=Object.assign(blank(),d);save();initPeriod();render();toast('กู้คืนแล้ว')})}catch(e){alert('ไฟล์ไม่ถูกต้อง')}};r.readAsText(f);ev.target.value=''};
+$('bImport').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.kind==='feaw-update')return importUpdate(d);if(!d.exp)throw 0;ask(`กู้คืน ${d.exp.length} ใบสำคัญจ่าย?\n(ข้อมูลปัจจุบันจะถูกแทนที่)`,()=>{db=Object.assign(blank(),d);save();initPeriod();render();toast('กู้คืนแล้ว')})}catch(e){alert('ไฟล์ไม่ถูกต้อง')}};r.readAsText(f);ev.target.value=''};
 $('bClear').onclick=()=>ask('ลบข้อมูลทั้งหมด? (ควรสำรองก่อน)\nพิมพ์คำว่า ลบ เพื่อยืนยัน',()=>{db=blank();save();initPeriod();render();toast('ลบข้อมูลแล้ว')},{danger:1,yes:'ลบทั้งหมด',type:'ลบ'});
 
 function parseDate(s){s=String(s).trim();let m;
@@ -1308,6 +1308,36 @@ function printReceipts(list){
   if($('rpGo'))$('rpGo').onclick=()=>rcPrintNow(list,sel());
   $('rpPdf').onclick=()=>rcPDF(list,sel());
   if(one)$('rpImg').onclick=()=>{const pp=sel();db.settings.rcPaper=pp;save();rcCanvas(list[0],pp==='slip'?'slip':'A4').toBlob(b=>{hideSheet();shareFile(b,rcName(list,'')+'.png','ใบเสร็จรับเงิน '+list[0].no)},'image/png')};
+}
+
+/* ---- merge-update import (adds/removes only imported vouchers of the months in the pack) ---- */
+function updKey(e){return e.date+'|'+e.items.map(i=>i.cat+':'+(+i.price).toFixed(2)).sort().join(',')}
+function planUpdate(d){
+  const months=new Set(d.months),inM=e=>months.has(e.date.slice(0,7));
+  const cur=db.exp.filter(e=>/^imp/.test(e.id)&&inM(e)),pool={};
+  cur.forEach(e=>{(pool[updKey(e)]=pool[updKey(e)]||[]).push(e)});
+  const add=[];let keep=0;
+  d.exp.forEach(n=>{const p=pool[updKey(n)];if(p&&p.length){p.shift();keep++}else add.push(n)});
+  const del=Object.values(pool).flat();
+  const incChg=d.inc.filter(n=>{const o=db.inc.find(x=>x.id===n.id);return !o||['cash','transfer','card','cardNet','other'].some(k=>(+o[k]||0)!==(+n[k]||0))});
+  return{add,del,keep,incChg};
+}
+function applyUpdate(d,P){
+  const delIds=new Set(P.del.map(e=>e.id));db.exp=db.exp.filter(e=>!delIds.has(e.id));
+  P.add.sort((a,b)=>a.date.localeCompare(b.date)).forEach(n=>{
+    const [y,m]=n.date.split('-'),pre='PV'+String(+y+543).slice(-2)+m+'-';let mx=0;
+    db.exp.forEach(e=>{if(e.no&&e.no.startsWith(pre)){const k=parseInt(e.no.slice(pre.length));if(k>mx)mx=k}});
+    db.exp.push(Object.assign({},n,{id:'impu'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),no:pre+String(mx+1).padStart(3,'0'),createdAt:Date.now(),prep:''}));
+  });
+  P.incChg.forEach(n=>{const i=db.inc.findIndex(x=>x.id===n.id);if(i>=0)Object.assign(db.inc[i],n);else db.inc.push(n)});
+  save();initPeriod();render();
+}
+function importUpdate(d){
+  const P=planUpdate(d),ml=d.months.map(m=>TH_M[+m.slice(5)-1]+' '+(+m.slice(0,4)+543)).join(', ');
+  const sum=a=>fm(a.reduce((s,e)=>s+e.items.reduce((t,i)=>t+(+i.price)*(+i.qty||1),0),0));
+  if(!P.add.length&&!P.del.length&&!P.incChg.length)return uiAlert('ข้อมูล '+ml+' ตรงกับในโปรแกรมแล้ว ไม่มีอะไรต้องอัปเดต');
+  ask(`อัปเดตค่าใช้จ่าย ${ml} จากไฟล์ Excel ล่าสุด\n\n• เพิ่มใบใหม่ ${P.add.length} ใบ (฿${sum(P.add)})\n• ลบใบเดิมที่ไฟล์ใหม่เปลี่ยนไป ${P.del.length} ใบ (฿${sum(P.del)})\n• คงเดิม ${P.keep} ใบ${P.incChg.length?'\n• ปรับรายรับ '+P.incChg.length+' วัน':''}\n\nใบที่บันทึกเองในโปรแกรม และใบเสร็จรับเงิน จะไม่ถูกแตะต้อง`,
+    ()=>{applyUpdate(d,P);toast('อัปเดตแล้ว: เพิ่ม '+P.add.length+' · ลบ '+P.del.length)},{yes:'อัปเดต'});
 }
 </script>
 <script>
