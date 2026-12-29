@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="FEAW POS">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;0,700;1,700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f0a10;--p:#1b131d;--p2:#261a29;--line:#43304a;--ink:#f7eff4;--mut:#c3aebd;--pink:#ff4f9a;--ok:#5fd79a;--warn:#ffc65c;--bad:#ff8585}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -70,6 +70,53 @@ main{max-width:1240px;margin:0 auto;padding:16px 16px 100px}
 #box{background:var(--p);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px 22px}@media(min-width:700px){#dlg{align-items:center}#box{border-radius:16px}}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#1d0510;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw}#toast.on{opacity:1}
 .slip{background:#fff;color:#000;padding:16px;border-radius:4px;font-size:15px}.slip .tot{padding:1px 0}
+
+/* ---------- หน้าตาระบบ ---------- */
+:root{--bg:#0c0711;--p:#17101f;--p2:#221830;--line:#3d2c52;--ink:#fbf4fa;--mut:#bfb0cc;--pink:#ff3f97;--vio:#a45cff;--ok:#5fe0a3;--warn:#ffc247;--bad:#ff8a8a;--cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+body{background:var(--bg);background-image:radial-gradient(900px 420px at 85% -160px,#5b1c7a66,transparent),radial-gradient(700px 380px at -5% -120px,#a3125a55,transparent);background-repeat:no-repeat}
+h1,h2,.tb b,.tot.big,.kp b{font-family:Kanit,Sarabun,sans-serif;font-weight:700;font-style:italic;letter-spacing:0}
+#app>h2,#app>.row>h2,#app .row>h2{font-size:26px}
+.card>h3,.card>.row:first-child>h3{position:relative;padding-bottom:8px}
+.card>h3::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:2px;background:linear-gradient(90deg,var(--pink) 0 44px,var(--line) 44px);}
+#top{background:#120b19;border-bottom:1px solid #2c1f3c;padding:8px 16px}#top>img{height:50px!important}
+#top .sm{background:none;border-color:#2c1f3c;color:var(--mut)}#sync::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}#sync.err::before{background:var(--bad)}
+#nav button{display:flex;align-items:center;gap:8px;border-radius:8px;color:var(--mut);font-weight:600}#nav button svg{width:20px;height:20px;flex:none}#nav button.on{background:none;color:var(--ink);box-shadow:inset 0 -3px var(--pink);border-radius:0}#nav button.on svg{color:var(--pink)}
+button{border-radius:8px;transition:background-color .12s,border-color .12s}button.pri{background:var(--pink);border-color:var(--pink);color:#22000f}button.pri:hover:not(:disabled){background:#ff65ad}
+button.g:hover:not(:disabled,.pri),button.sm:hover:not(:disabled,.pri,.on){border-color:#6a4d8c}
+.card,.kp div{background:var(--p);border-color:#2c1f3c;border-radius:10px}.kp b{font-size:28px}
+input,select{background:#0f0916;border-color:var(--line);border-radius:8px}
+/* โต๊ะ */
+.zone{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.tb{min-height:84px;padding:8px 6px;color:var(--ink)}.tb b{font-size:28px;line-height:1.05}.tb small{display:block;font-size:13px;line-height:1.3}
+.tb:not(.open,.call){--f:#140d1c;--e:#33254550;}.tb:not(.open,.call) b{color:#8f7da3}.tb:not(.open,.call) small{color:#8f7da3}
+.tb.open{--f:linear-gradient(160deg,#c21a6b,#6a1f8f);--e:#ff7dba;border:0}.tb.open small{color:#ffe3f0}
+.tb.call{--f:var(--warn);--e:#fff0c9;color:#241700;border:0}.tb.call b,.tb.call small{color:#241700}
+.lg{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin:6px 0 4px}.lg i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.zn{font:600 16px Kanit,sans-serif;color:var(--mut);margin-top:14px;display:flex;align-items:center;gap:12px}.zn::after{content:'';flex:1;height:1px;background:#2c1f3c}
+/* เมนู */
+#q{min-height:50px}
+.chips button{--c:var(--pink);position:relative;padding:8px 14px 8px 24px;border-color:#33254a;background:#150e1e;font-weight:600}.chips button::before{content:'';position:absolute;left:11px;top:50%;width:6px;height:18px;margin-top:-9px;background:var(--c);transform:skewX(-14deg)}
+.chips button.on{background:var(--c);border-color:var(--c);color:#170a12}.chips button.on::before{background:#170a12}
+@media(min-width:900px){#app .sell .chips{flex-wrap:wrap;overflow:visible}}
+@media(max-width:899px){#app .sell .chips{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;justify-content:start}#app .sell .chips button{white-space:nowrap;text-align:left}#top{flex-wrap:nowrap;gap:8px;padding:6px 12px}#top #user{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}#top #sync{flex:none}.jump button{box-shadow:0 0 0 6px #0c0711cc;min-height:52px}}
+.menu{gap:10px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+.mi{min-height:92px;padding:12px 12px 12px 16px;font-weight:600;font-size:16px}.mi::after{content:'';position:absolute;left:1px;top:1px;bottom:15px;width:4px;background:var(--c,var(--pink))}
+.mi .num{font:700 19px Kanit,sans-serif;color:var(--c,var(--pink))}.mi:active:not(:disabled){--f:#3a2752}.mi:hover:not(:disabled){--e:var(--c)}.mi .mut{font-weight:400}
+.mi.set{border:0;--f:linear-gradient(150deg,#4a1238,#2a1240);--e:var(--pink)}
+.bill{border-top:3px solid var(--pink)}.bill .tot.big{font-size:32px;padding-top:10px}.tot.big{font-style:italic}.bill .pri[data-a=pay]{min-height:60px!important;font:700 20px Kanit,sans-serif}
+#box{border:1px solid var(--line);border-top:3px solid var(--pink)}#dlg{background:#07030bcc}
+#gate{background:var(--bg);background-image:radial-gradient(520px 420px at 50% 12%,#7a1c8a66,transparent)}#gate button{min-height:54px;font-weight:600}
+#toast{background:#fff;font-weight:600}
+.two .card>div>button[style*='text-align:left']{background:#120b19;border-color:#2c1f3c;position:relative;padding:11px 34px 11px 14px}.two .card>div>button[style*='text-align:left']::after{content:'';position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg)}.two .card>div>button[style*='text-align:left']:hover{border-color:var(--pink)}
+@media(max-width:899px){#nav{background:#120b19;border-color:#2c1f3c;padding:2px 4px calc(2px + env(safe-area-inset-bottom))}#nav button{flex-direction:column;gap:1px;font-size:13px;justify-content:center;min-height:54px}#nav button.on{box-shadow:inset 0 3px var(--pink)}#nav .dot{position:absolute;top:3px;left:50%;margin-left:8px}.zone{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}#top>img{height:42px!important}}
+@media(hover:none){.mi:hover:not(:disabled){--e:var(--line)}}
+.tb{position:relative;isolation:isolate;border:0;border-radius:0;background:var(--e,var(--line));clip-path:var(--cut)}
+.tb::before{content:'';position:absolute;inset:1px;z-index:-1;background:var(--f,var(--p2));clip-path:var(--cut)}
+.tb:focus-visible{outline:0;--e:#fff}
+.mi{position:relative;isolation:isolate;border:0;border-radius:0;background:var(--e,var(--line));clip-path:var(--cut)}
+.mi::before{content:'';position:absolute;inset:1px;z-index:-1;background:var(--f,var(--p2));clip-path:var(--cut)}
+.mi:focus-visible{outline:0;--e:#fff}
+@media print{body{background:#fff!important}}
 </style>
 <header id="top"><img src="../logo.png" alt="โลโก้ร้านเฟี้ยว" style="height:44px;width:auto;flex:none"><nav id="nav"></nav><span class="g"></span><button class="sm" id="sync" data-a="sync">…</button><button class="sm" id="user" data-a="user"></button></header>
 <main id="app"></main>
@@ -270,16 +317,19 @@ function ask(t,yes,btn='ยืนยัน'){back=yes;dlg(`<h3>${t}</h3><div cla
 function draw(){const wn=waits(),low=S.stock.filter(s=>s.trk&&s.qty<=s.min).length;
   $('user').textContent=AS?'กำลังดูแบบ'+ROLE[AS]+' กดเพื่อกลับ':(USER||'เลือกชื่อ')+' ('+(ROLE[real()]||'ยังไม่ตั้ง PIN').replace(' (ดูอย่างเดียว)','')+')';
   const nav=[['tables','โต๊ะ'],['orders','ออเดอร์',wn],['stock','สต๊อก',low]];if(!can('stockv'))nav.pop();if(!can('sell'))nav.splice(0,2);if(['report','kit','round','month'].some(okV))nav.push(['report',can('report')?'สรุป':'รายงาน']);if(okV('back'))nav.push(['back','หลังบ้าน']);if(!U.cust&&!okV(U.v))U.v=home();if(!can('hist'))U.day=null;
-  $('nav').innerHTML=nav.map(([v,n,c])=>`<button data-a="go:${v}" class="${U.v===v||(v==='tables'&&U.v==='sell')||(v==='stock'&&['recv','cost'].includes(U.v))||(v==='back'&&['menu','perm','acct','exp'].includes(U.v))||(v==='report'&&['round','month','kit'].includes(U.v))?'on':''}">${n}${c?`<span class="dot">${c}</span>`:''}</button>`).join('');
+  $('nav').innerHTML=nav.map(([v,n,c])=>`<button data-a="go:${v}" class="${U.v===v||(v==='tables'&&U.v==='sell')||(v==='stock'&&['recv','cost'].includes(U.v))||(v==='back'&&['menu','perm','acct','exp'].includes(U.v))||(v==='report'&&['round','month','kit'].includes(U.v))?'on':''}">${ico(v)}${n}${c?`<span class="dot">${c}</span>`:''}</button>`).join('');
   $('app').innerHTML={tables:vTables,sell:vSell,orders:vOrders,stock:vStock,report:vReport,round:vRound,month:vMonth,recv:vRecv,cost:vCost,kit:vKit,back:vBack,perm:vPerm,acct:vAcct,exp:vExp,mem:vMem,menu:vMenu,none:()=>'<p class="mut">ตำแหน่งนี้ยังไม่มีสิทธิ์ดูหน้าใด ให้เจ้าของเปิดสิทธิ์ก่อน</p>'}[U.v]();strip_($('app'))}
-function vTables(){return`<div class="row sp"><h2>เลือกโต๊ะ</h2>${S.shift?`<span class="mut">เปิดกะ ${hm(S.shift.at)} น. เงินทอนตั้งต้น ${M(S.shift.cash0)}</span><button class="sm" data-a="shiftEnd">ปิดกะ</button>`:'<button class="pri" data-a="shiftNew">เปิดกะ</button>'}</div>`+
-  ZONES.map(([n,a,z])=>`<div class="mut" style="margin-top:8px">${n}</div><div class="zone">${TABLES.filter(t=>t>=a&&t<=z).map(t=>{const B=tBills(t),w=B.some(b=>b.call||b.L.some(l=>l.st==='wait'));return`<button class="tb ${w?'call':B.length?'open':''}" data-a="table:${t}"><b>${t}</b><small>${w?(B.find(b=>b.call)?.call||'QR รอรับ'):B.some(b=>b.inf)?'อินฟลู':B.length?M(B.reduce((s,b)=>s+calc(b).due,0))+' บ.':'ว่าง'}</small></button>`}).join('')}</div>`).join('')}
+function vTables(){return`<div class="row sp"><h2>เลือกโต๊ะ</h2>${S.shift?`<span class="mut">เปิดกะ ${hm(S.shift.at)} น. เงินทอนตั้งต้น ${M(S.shift.cash0)}</span><button class="sm" data-a="shiftEnd">ปิดกะ</button>`:'<button class="pri" data-a="shiftNew">เปิดกะ</button>'}</div><div class="lg"><span><i style="--c:#33254a"></i>ว่าง ${TABLES.filter(t=>!tBills(t).length).length}</span><span><i style="--c:#d8307f"></i>มีลูกค้า ${TABLES.filter(t=>tBills(t).length).length}</span><span><i style="--c:#ffc247"></i>ลูกค้าเรียก</span></div>`+
+  ZONES.map(([n,a,z])=>`<div class="zn">${n}</div><div class="zone">${TABLES.filter(t=>t>=a&&t<=z).map(t=>{const B=tBills(t),w=B.some(b=>b.call||b.L.some(l=>l.st==='wait'));return`<button class="tb ${w?'call':B.length?'open':''}" data-a="table:${t}"><b>${t}</b><small>${w?(B.find(b=>b.call)?.call||'QR รอรับ'):B.some(b=>b.inf)?'อินฟลู':B.length?M(B.reduce((s,b)=>s+calc(b).due,0))+' บ.':'ว่าง'}</small>${B.length?`<small>${ago(Math.min(...B.map(b=>b.at)))}</small>`:''}</button>`}).join('')}</div>`).join('')}
 function menuGrid(cust){const c0=cust,t=U.t,q=U.q.trim(),L=S.menu.filter(m=>vis(m)&&(m.type!=='staff'||!c0&&noCrew())&&(q?m.name.includes(q):m.cat===U.cat)),pp=cust?[]:S.cfg.crew.map((c,i)=>({c,i})).filter(({c})=>c.r>0&&(q?c.n.includes(q):crewCat(c)===U.cat));
-  return pp.map(({c,i})=>`<button class="mi" data-a="addP:${i}"><span>${E(c.n)}</span><span class="num">${M(item('staffdrink').price)}</span></button>`).join('')+(pp.length&&!q&&U.cat==='PR'&&can('crew')?'<button class="mi" data-a="add:staffdrink"><span>+ เพิ่มชื่อใหม่</span></button>':'')+L.map(m=>{let why='';if(!live1(m))why='ปิดขาย';else if(out(m))why='สต๊อกหมด';if(m.type==='set'){const k=setLock(t,m.id);if(k&&(cust||!can('menu')))why=k}if(cust&&m.alc&&!S.cfg.qrAlc)why='สั่งกับพนักงาน';
-    const hard=cust?!!why:!live1(m)||(m.type==='set'&&why&&why!=='สต๊อกหมด');return`<button class="mi ${m.type==='set'?'set':''}" ${hard?'disabled':''} data-a="add:${m.id}"><span>${E(m.name)}${m.type==='set'?`<span class="mut" style="display:block">${E(m.desc)} + เลือกอาหาร ${m.picks} อย่าง</span>`:''}</span><span class="row sp"><span class="num">${M(m.price)}</span>${why?`<span class="st wait">${why}</span>`:''}</span></button>`}).join('')||(pp.length?'':'<p class="mut">ไม่พบเมนู</p>')}
+  return pp.map(({c,i})=>`<button class="mi" style="--c:${catC(crewCat(c))}" data-a="addP:${i}"><span>${E(c.n)}</span><span class="num">${M(item('staffdrink').price)}</span></button>`).join('')+(pp.length&&!q&&U.cat==='PR'&&can('crew')?'<button class="mi" data-a="add:staffdrink"><span>+ เพิ่มชื่อใหม่</span></button>':'')+L.map(m=>{let why='';if(!live1(m))why='ปิดขาย';else if(out(m))why='สต๊อกหมด';if(m.type==='set'){const k=setLock(t,m.id);if(k&&(cust||!can('menu')))why=k}if(cust&&m.alc&&!S.cfg.qrAlc)why='สั่งกับพนักงาน';
+    const hard=cust?!!why:!live1(m)||(m.type==='set'&&why&&why!=='สต๊อกหมด');return`<button class="mi ${m.type==='set'?'set':''}" style="--c:${catC(m.cat)}" ${hard?'disabled':''} data-a="add:${m.id}"><span>${E(m.name)}${m.type==='set'?`<span class="mut" style="display:block">${E(m.desc)} + เลือกอาหาร ${m.picks} อย่าง</span>`:''}</span><span class="row sp"><span class="num">${M(m.price)}</span>${why?`<span class="st wait">${why}</span>`:''}</span></button>`}).join('')||(pp.length?'':'<p class="mut">ไม่พบเมนู</p>')}
 const crewCat=c=>c.g==='เซลล์'||/^SV /.test(c.n)?'ดื่มเซลล์':'PR';
+const catC=c=>({'โปรโมชั่น':'#ffc247','เซ็ต':'#ff3f97','เบียร์':'#f2a93b','เหล้า':'#e0783c','เครื่องดื่ม':'#4cc7f0','ขนมถุง':'#7fd66b','พิเศษ':'#a99bb8','ดื่มเซลล์':'#a45cff','PR':'#c65cff','ของที่ระลึก':'#a99bb8','เมนูเนื้อ':'#ff6b5e','อยากให้ลอง':'#ff7fb8','แซ่บปาก':'#ff5a4d','ยำ-ตำแซ่บๆ':'#9fd84a','เพิ่มเติม':'#d8c7e6'})[c]||'#ff7fb8';
+const IC={tables:'<path d="M4 9h16M6 9v9M18 9v9M3 9l2-4h14l2 4"/>',orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',stock:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',report:'<path d="M4 20V4M4 20h16M9 16v-5M13 16V8M17 16v-3"/>',back:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'},ico=v=>IC[v]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${IC[v]}</svg>`:'';
+const ago=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/6e4));return m<60?m+' นาที':Math.floor(m/60)+' ชม. '+(m%60?m%60+' น.':'')};
 const cats=()=>[...new Set(S.menu.map(m=>m.cat))];
-const menuBox=c=>{const c0=c,V=[...new Set([...S.menu.filter(m=>vis(m)&&(m.type!=='staff'||!c0&&noCrew())).map(m=>m.cat),...(c?[]:S.cfg.crew.filter(x=>x.r>0).map(crewCat))])];if(!V.includes(U.cat))U.cat=V[0];return`<input id="q" type="search" placeholder="ค้นหาเมนู" value="${E(U.q)}" aria-label="ค้นหาเมนู"><div class="chips" style="margin-top:10px">${V.map(x=>`<button class="${!U.q&&U.cat===x?'on':''}" data-a="cat:${E(x)}">${E(x)}</button>`).join('')}</div><div class="menu" id="grid">${menuGrid(c)}</div>`};
+const menuBox=c=>{const c0=c,V=[...new Set([...S.menu.filter(m=>vis(m)&&(m.type!=='staff'||!c0&&noCrew())).map(m=>m.cat),...(c?[]:S.cfg.crew.filter(x=>x.r>0).map(crewCat))])];if(!V.includes(U.cat))U.cat=V[0];return`<input id="q" type="search" placeholder="ค้นหาเมนู" value="${E(U.q)}" aria-label="ค้นหาเมนู"><div class="chips" style="margin-top:10px">${V.map(x=>`<button class="${!U.q&&U.cat===x?'on':''}" style="--c:${catC(x)}" data-a="cat:${E(x)}">${E(x)}</button>`).join('')}</div><div class="menu" id="grid">${menuGrid(c)}</div>`};
 const ST={new:'ยังไม่ส่ง',wait:'QR รอรับ',cook:'กำลังทำ',done:'เสิร์ฟแล้ว',void:'ยกเลิก'};
 function vSell(){const B=tBills(U.t);let b=bill(U.b);if(!b||b.end){b=B[0];U.b=b?.id}
   if(!b)return`<button data-a="go:tables">กลับไปผังโต๊ะ</button><div class="card"><h2>โต๊ะ ${U.t} ว่าง</h2><p class="mut">เปิดเมื่อลูกค้านั่งแล้ว ระบบจะออก QR เฉพาะรอบนี้ให้พิมพ์</p><button class="pri" data-a="open">เปิดโต๊ะ</button>${can('inf')?'<button data-a="infNew" style="margin-left:8px">เปิดบิลอินฟลู</button>':''}</div>`;
