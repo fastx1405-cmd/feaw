@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ยอดครัว ร้านเฟี้ยว</title>
+<title>ยอดครัว ร้านเฟี้ยว</title><link rel="icon" href="../icon-192.png">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0f0a10">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +23,7 @@ const add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return d
 let day=null,cur=null,seq=0;
 async function load(){const n=++seq;try{const r=await fetch(URL_+'/rest/v1/rpc/pos_kitchen',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_k:K,p_day:day})});if(!r.ok)throw 0;const x=await r.json();if(n!==seq)return;cur=x;draw()}catch(e){if(!cur)$('app').innerHTML='<h1>เชื่อมต่อไม่ได้</h1><p>ตรวจอินเทอร์เน็ตแล้วลองใหม่</p><button id="re">ลองใหม่</button>'}}
 function draw(){const x=cur;if(x.bad)return $('app').innerHTML='<h1>ลิงก์นี้ใช้ไม่ได้แล้ว</h1><p>กรุณาขอลิงก์ใหม่จากร้านค่ะ</p>';const t=x.days.find(d=>d.d===x.day)||{v:0,s:0,q:0,i:0},rv=x.days.reduce((a,d)=>a+d.v,0),rs=x.days.reduce((a,d)=>a+d.s,0),ri=x.days.reduce((a,d)=>a+d.i,0);
-  $('app').innerHTML=`<h1>ยอดครัว ${th(x.day)}</h1><span class="mut">ร้านเฟี้ยว · อัปเดตเองเมื่อร้านปิดบิล</span><div class="row"><button id="pv">วันก่อน</button><button id="nx" ${x.day>=x.today?'disabled':''}>วันถัดไป</button></div>
+  $('app').innerHTML=`<img src="../logo.png" alt="โลโก้ร้านเฟี้ยว" style="height:64px;width:auto"><h1>ยอดครัว ${th(x.day)}</h1><span class="mut">ร้านเฟี้ยว · อัปเดตเองเมื่อร้านปิดบิล</span><div class="row"><button id="pv">วันก่อน</button><button id="nx" ${x.day>=x.today?'disabled':''}>วันถัดไป</button></div>
   <div class="card"><span class="mut">ครัวได้</span><b class="k big n" style="text-align:left">${M(t.s)}</b><div class="two"><div><span class="mut">ยอดขายอาหาร</span><b class="k">${M(t.v)}</b></div><div><span class="mut">จำนวนจาน</span><b class="k">${M(t.q)}</b></div></div>${t.i?`<p class="mut" style="margin:10px 0 0">รวมอาหารอินฟลูที่จ่ายเต็ม ${M(t.i)} บาทแล้ว</p>`:''}</div>
   <div class="card"><h2>ขายอะไรไปบ้าง</h2>${x.items.length?`<table><tr><th>เมนู</th><th class="n">จาน</th><th class="n">ราคา</th><th class="n">รวม</th></tr>${x.items.map(i=>`<tr><td>${E(i.n)}${i.set?' <span class="mut">ในเซ็ต</span>':''}${i.inf?' <span style="color:#ffc65c;font-size:14px">อินฟลู จ่ายเต็ม</span>':''}</td><td class="n">${M(i.q)}</td><td class="n">${M(i.v)}</td><td class="n">${M(i.q*i.v)}</td></tr>`).join('')}</table>`:'<p class="mut">ยังไม่มียอด</p>'}</div>
   <div class="card"><h2>รอบจ่าย ${+x.from.slice(8)}–${th(x.to)}</h2><table><tr><th>วันที่</th><th class="n">ยอดขาย</th>${ri?'<th class="n">อินฟลู</th>':''}<th class="n">ครัวได้</th></tr>${x.days.map(d=>`<tr><td>${+d.d.slice(8)}</td><td class="n">${M(d.v)}</td>${ri?`<td class="n">${M(d.i)}</td>`:''}<td class="n">${M(d.s)}</td></tr>`).join('')}<tr><td><b>รวม</b></td><td class="n"><b>${M(rv)}</b></td>${ri?`<td class="n"><b>${M(ri)}</b></td>`:''}<td class="n"><b style="color:var(--pink)">${M(rs)}</b></td></tr></table>${x.paid?`<p style="color:#5fd79a;margin-bottom:0">ร้านบันทึกว่าจ่ายแล้ว ${M(x.paid)} บาท</p>`:''}</div><p class="mut">นับเฉพาะบิลที่ปิดแล้ว ยอดหลังเที่ยงคืนถึง 06.00 น. นับเป็นของคืนก่อน</p>`}
